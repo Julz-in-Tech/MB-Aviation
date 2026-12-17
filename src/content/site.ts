@@ -16,7 +16,6 @@ export const company = {
     "One point of contact that arranges, pays for and reconciles everything an aircraft and its crew need on the ground, wherever they land.",
   seoDescription:
     "Aircraft fuel and airport services payment, plus full trip support, for VVIP and operational aircraft away from home base, nationally and internationally.",
-  established: "November 2025",
   legalBasis: "Companies Act 71 of 2008",
   base: "Lanseria International Airport",
   registrationNumber: TODO, // profile: "[to be inserted]"
@@ -33,7 +32,6 @@ export const flightStrip: { hero: StripField[]; about: StripField[] } = {
   ],
   about: [
     { label: "Company", value: "MB Aviation Solutions (Pty) Ltd", emphasis: true },
-    { label: "Established", value: "November 2025" },
     { label: "Base", value: "Lanseria International Airport, Hangar 10" },
     { label: "Ownership", value: "Black-owned and South African-managed" },
     { label: "Status", value: "SMME and B-BBEE relevant" },
@@ -141,7 +139,7 @@ export const whyUs = {
 export const about = {
   heading: "Who we are",
   lead:
-    "MB Aviation Solutions is a South African aviation services company, established in November 2025.",
+    "MB Aviation Solutions is a South African aviation services company.",
   body: [
     "We provide a reliable, accountable alternative payment solution for aircraft fuel and airport services, together with full trip support, for VVIP and operational aircraft operating away from their home bases, both nationally and internationally.",
     "The company brings together aviation logistics experience with strong strategic, administrative and stakeholder-management capability. Our clients get a single point of contact that arranges, pays for and reconciles everything an aircraft and its crew need on the ground, wherever they land.",
