@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+/*
+ * Palette: the single source of truth for colour (see CLAUDE.md).
+ * Components use the Tailwind names (bg-altostratus, text-contrail, ...),
+ * never hex values. src/styles/tokens.ts mirrors these for the styleguide.
+ */
+:root {
+  --altostratus: #1d607b; /* main background: saturated ocean blue */
+  --squall: #174b56; /* deeper sections: blue teal */
+  --tarmac: #193b3c; /* contact + footer only: deep ground green */
+  --cloud-deck: #cbe3e7; /* flight strips and hairlines */
+  --contrail: #f3f7f7; /* text only, never a background */
+  --mb-navy: #123d5c; /* brand: logo, text on cloud-deck, hero headline, focus rings */
+  --taxiway: #ffd447; /* primary CTA, altimeter needle, runway markings */
+  --sunset: #ffb15e; /* large heading text only: the hero's golden-hour sky */
+  --display-cyan: #72e7de; /* names and labels, text only: cockpit display cyan */
+  --display-font-family: var(--font-cormorant, Georgia), Georgia, serif;
+
+  /* Derived (no new hex): the hero's last pixel row and the cloud pass's
+     first frame. Low sky just above the deck. */
+  --pass-start: color-mix(in srgb, var(--cloud-deck) 45%, var(--altostratus));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The static cloud pass starts on cloud-deck. */
+  :root {
+    --pass-start: var(--cloud-deck);
+  }
+}
+
+@theme inline {
+  /* Remove Tailwind's default palette so off-palette colours (incl. white
+     and black) cannot be used. transparent / current / inherit still work. */
+  --color-*: initial;
+  --color-altostratus: var(--altostratus);
+  --color-squall: var(--squall);
+  --color-tarmac: var(--tarmac);
+  --color-cloud-deck: var(--cloud-deck);
+  --color-contrail: var(--contrail);
+  --color-mb-navy: var(--mb-navy);
+  --color-taxiway: var(--taxiway);
+  --color-sunset: var(--sunset);
+  --color-display-cyan: var(--display-cyan);
+
+  /* Archivo for reading and UI. */
+  --font-*: initial;
+  --font-sans: var(--font-archivo, system-ui), system-ui, sans-serif;
+}
+
+@theme {
+  /* Type scale: base 17px, ratio 1.333 (perfect fourth). */
+  --text-*: initial;
+  --text-sm: 0.797rem; /* 12.75px  step -1 */
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem; /* 17px  step 0 */
+  --text-base--line-height: 1.6;
+  --text-lg: 1.416rem; /* 22.66px  step 1 */
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.888rem; /* 30.21px  step 2 */
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2.517rem; /* 40.27px  step 3 */
+  --text-2xl--line-height: 1.1;
+  --text-3xl: 3.355rem; /* 53.68px  step 4 */
+  --text-3xl--line-height: 1.05;
+  --text-4xl: 4.472rem; /* 71.56px  step 5 */
+  --text-4xl--line-height: 1;
+  --text-5xl: 5.962rem; /* 95.39px  step 6 */
+  --text-5xl--line-height: 0.95;
+  --text-6xl: 7.947rem; /* 127.15px  step 7 */
+  --text-6xl--line-height: 0.9;
+
+  /* Radius: 0 on structure; 2px max on inputs/buttons. */
+  --radius-*: initial;
+  --radius-control: 2px;
+
+  /* No soft shadows (anti-template rules). */
+  --shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --container-site: 85rem; /* 1360px */
+  --container-prose: 68ch;
+}
+
+/*
+ * Horizontal page gutters. From 1024px the right gutter also clears the
+ * 64px altimeter rail (plus 16px), but only as much as the centred 1360px
+ * container actually needs.
+ */
+@utility px-site {
+  --gutter: 1rem;
+  padding-inline: var(--gutter);
+  @media (width >= 40rem) {
+    --gutter: 1.5rem;
+  }
+  @media (width >= 48rem) {
+    --gutter: 2.5rem;
+  }
+  @media (width >= 80rem) {
+    --gutter: 3.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-right: max(var(--gutter), min(5rem, calc((85rem - 100vw) / 2 + 5rem)));
+  }
+}
+
+/* Runway centreline (Contact): 4px dashes, 48px on, 32px off, solid taxiway
+   (runway markings): any transparency turns it mustard on tarmac. */
+@utility runway-centreline {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--taxiway) 0 48px,
+    transparent 48px 80px
+  );
+}
+
+/* font-stretch utilities for Archivo's width axis (62–125). */
+@utility w-condensed {
+  font-stretch: 75%;
+}
+@utility w-normal {
+  font-stretch: 100%;
+}
+@utility w-subhead {
+  font-stretch: 110%;
+}
+@utility w-wide {
+  font-stretch: 112%;
+}
+@utility w-registration {
+  font-stretch: 125%;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* No scroll-padding: anchor jumps land a section's top exactly at the
+       viewport top, which is where the altimeter reads that section's altitude. */
+  }
+
+  /* No widows: headings balance their lines, running text avoids a lone last word. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    font-family: var(--display-font-family);
+  }
+  p,
+  li,
+  dd,
+  label {
+    text-wrap: pretty;
+  }
+
+  /* Sections focused programmatically after an in-page jump. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--altostratus);
+    color: var(--contrail);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    font-stretch: 100%;
+    font-variant-numeric: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Cloud-deck with navy text: taxiway is kept for its three roles. */
+  ::selection {
+    background-color: var(--cloud-deck);
+    color: var(--mb-navy);
+  }
+
+  /* ---------- Hero ---------- */
+
+  /*
+   * Media box (Hero.tsx): the sky <img> and the fly-by <video> share it and share
+   * one cover crop, so the video's first and last frames sit exactly on the sky.
+   * The box stops 1px short of the hero's bottom edge: Chrome treats an image that
+   * exactly fills the viewport as a background and drops it from LCP. That row is
+   * under the opaque end of the bottom gradient.
+   */
+  [data-hero-media] {
+    position: absolute;
+    inset: 0 0 1px 0;
+  }
+  [data-hero-media] :is(img, video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--sky-position);
+  }
+
+  /*
+   * Headline: one grid holding MB AVIATION, the jet and SOLUTIONS. Sized against
+   * the headline's own width (it is in a size container), so the lines keep their
+   * proportions at every width.
+   *   <1024  stacked, left-aligned. 100cqw / 9: "MB AVIATION" is 8.97em wide at
+   *          width 125 with 0.04em tracking, so it always fits one line.
+   *   ≥1024, and any landscape viewport from 640px (phones turned sideways,
+   *          laptops at 200% zoom: the stacked layout is taller than they are)
+   *          rows overlap: line 1 spans rows 1–2, the jet rows 2–4, line 2 rows
+   *          4–5. Rows 2 and 4 are the overlaps, in em, so the interlock scales
+   *          with the type: the tail fin over the foot of AVIATION, the left wing
+   *          tip over the top of SOLUTIONS. Capped at 13svh as well, so the grid
+   *          fits short viewports.
+   */
+  [data-hero-headline] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.2em;
+    font-size: calc(100cqw / 9);
+    font-weight: 700;
+    font-family: var(--display-font-family);
+    font-stretch: normal;
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    /* Navy, not contrail: light text measured 1.3–2.2:1 on the golden sky; navy
+       is 6.1:1 (MB AVIATION) and 3.8:1 (SOLUTIONS), above 3:1 for large text. */
+    color: var(--mb-navy);
+  }
+  [data-hero-line] {
+    display: block;
+    white-space: nowrap;
+  }
+  [data-hero-jet] {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 92vw;
+    margin-left: calc((100cqw - 92vw) / 2);
+    aspect-ratio: 1207 / 353;
+  }
+  [data-hero-jet] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (min-width: 1024px), (min-width: 640px) and (min-aspect-ratio: 4/3) {
+    [data-hero-headline] {
+      --tail-overlap: 0.22em;
+      --wing-overlap: 0.3em;
+      row-gap: 0;
+      grid-template-rows: auto var(--tail-overlap) auto var(--wing-overlap) auto;
+      font-size: min(8.5cqw, 11rem, 13svh);
+    }
+    /* Explicit column: overlapping rows would otherwise auto-place into new columns. */
+    [data-hero-headline] > * {
+      grid-column: 1;
+    }
+    [data-hero-line="1"] {
+      grid-row: 1 / 3;
+      justify-self: start;
+    }
+    [data-hero-jet] {
+      grid-row: 2 / 5;
+      justify-self: start;
+      width: 58%;
+      /* Centre at 56%: slightly right of middle, along the line of travel. */
+      margin-left: 27%;
+    }
+    [data-hero-line="2"] {
+      grid-row: 4 / 6;
+      justify-self: end;
+      /* Tracking adds 0.04em after the last letter: pull it back to column 12. */
+      margin-right: -0.04em;
+    }
+  }
+
+  /*
+   * Sequence (HeroIntro.tsx sets the attributes):
+   *   html[data-hero="intro"]   fly-by playing: headline, jet and strip hidden
+   *   html[data-hero="final"][data-hero-entrance="normal" | "fast"]
+   *                             entrance; "fast" (interrupted) runs at 2x
+   *   html[data-hero="final"]   without data-hero-entrance: shown at once
+   * Fallback if the page never hydrates: everything shows after 30s.
+   */
+  html[data-hero="intro"] :is([data-hero-line], [data-hero-jet], [data-slot-in]) {
+    visibility: hidden;
+    animation: hero-fallback 1ms 30s forwards;
+  }
+  html[data-hero="intro"] .strip-slot {
+    opacity: 0;
+    translate: 24px 0;
+    animation: hero-fallback 1ms 30s forwards;
+  }
+  html[data-hero-entrance] {
+    --hero-t: 1;
+  }
+  html[data-hero-entrance="fast"] {
+    --hero-t: 0.5;
+  }
+  html[data-hero="final"][data-hero-entrance] [data-hero-line="1"] {
+    animation: hero-fade calc(500ms * var(--hero-t)) ease-out both;
+  }
+  html[data-hero="final"][data-hero-entrance] [data-hero-line="2"] {
+    animation: hero-fade calc(500ms * var(--hero-t)) ease-out calc(150ms * var(--hero-t)) both;
+  }
+  html[data-hero="final"][data-hero-entrance] [data-hero-jet] {
+    animation: hero-glide calc(700ms * var(--hero-t)) cubic-bezier(0.22, 1, 0.36, 1) calc(200ms * var(--hero-t)) both;
+  }
+  html[data-hero="final"][data-hero-entrance] .strip-slot {
+    animation: strip-slot calc(300ms * var(--hero-t)) ease-out calc(900ms * var(--hero-t)) both;
+  }
+
+  /* The jet's float: the only continuous motion on the page. Paused during the
+     fly-by and whenever the hero is off-screen. No float with reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-hero-jet] img {
+      animation: jet-float 6s ease-in-out infinite;
+    }
+    html[data-hero="intro"] [data-hero-jet] img,
+    [data-hero-offscreen] [data-hero-jet] img {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes hero-fallback {
+    to {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  /* "from" only: each ends on its element's own resting state. */
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hero-glide {
+    from {
+      opacity: 0;
+      translate: -80px 0;
+    }
+  }
+  @keyframes jet-float {
+    50% {
+      transform: translateY(-8px) rotate(-0.4deg);
+    }
+  }
+  @keyframes strip-slot {
+    from {
+      opacity: 0;
+      translate: 24px 0;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
